@@ -119,8 +119,6 @@ sysnap/
 - [Alex Brito](https://github.com/alexbritodev)
 - [INformigados](https://github.com/informigados)
 
-Websites: [Alex Brito](https://alexhpbrito.com.br) · [INformigados](https://informigados.com.br)
-
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
