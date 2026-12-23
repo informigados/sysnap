@@ -65,6 +65,7 @@ celerybeat-schedule
 
 # Environments
 .env
+.env.*
 .venv
 env/
 venv/
@@ -101,15 +102,24 @@ cython_debug/
 .idea/
 
 # SYSNAP specific
-snapshots/*
-!snapshots/.gitkeep
+/snapshots/*
+!/snapshots/.gitkeep
+/reports/
+/private/
+/internal/
+/.private/
+/sysnap_readme.md
+.sysnap-*/
+*.sysnap.lock
+*.log
+*.key
+*.pem
+*.pfx
+*.p12
 *.json
 *.txt
-!requirements.txt
-!README.md
-!LICENSE
-sysnap_readme.md
+!/requirements.txt
 
-# Allow examples
-!examples/*.json
-!examples/*.txt
+# Reviewed synthetic reports
+!/examples/sample_snapshot.json
+!/examples/sample_snapshot.txt

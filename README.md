@@ -1,83 +1,74 @@
 # 📸 SYSNAP
 
-A Python CLI for capturing and comparing system snapshots. The System Snapshot Tool exports detailed JSON and readable text reports for technical support, diagnostics, and auditing.
+A Python CLI for capturing and comparing a computer's system configuration. SYSNAP records OS, CPU, memory, disk, and network details for troubleshooting and diagnostics.
 
 ![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Platform](https://img.shields.io/badge/platform-windows%20%7C%20linux%20%7C%20macos-lightgrey)
 [![DeepWiki](docs/assets/deepwiki.svg)](https://deepwiki.com/informigados/sysnap)
 
-## 🚀 Features
-
-- **Comprehensive Snapshots**: Captures OS details, CPU, Memory, Disk, and Network configurations.
-- **Dual Output**: Generates both machine-readable **JSON** and human-readable **TXT** reports.
-- **Snapshot Comparison**: Built-in diff engine to compare two snapshots and highlight changes (e.g., RAM upgrades, disk usage shifts).
-- **Cross-Platform**: Runs on Windows, Linux, and macOS.
-- **Zero-Bloat**: Minimal dependencies, focused on core functionality.
+[Releases](https://github.com/informigados/sysnap/releases) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
 ## 📦 Installation
 
-### Prerequisites
-- Python 3.10 or higher
-- `pip` package manager
-
-Install the wheel from the [GitHub release](https://github.com/informigados/sysnap/releases/tag/v0.2.0).
+Use Python 3.10 or newer. Download the wheel from the [0.2.0 release](https://github.com/informigados/sysnap/releases/tag/v0.2.0) and run the following command from the download directory.
 
 ```bash
 python -m pip install sysnap-0.2.0-py3-none-any.whl
 ```
 
-To install from source, clone the repository and run `python -m pip install .` from its root. Run `sysnap --version` to confirm the installed version. The CLI also supports `python -m sysnap` and `python -m sysnap.cli`.
+To install from source, clone the repository and run `python -m pip install .` from its root. Run `sysnap --version` to confirm the installed version. If the `sysnap` command is unavailable on your PATH, use `python -m sysnap`.
 
 ## 🛠️ Usage
 
-SYSNAP provides a clear CLI interface for managing system snapshots.
+### Capture a snapshot
 
-### 1. Take a Snapshot
+Print the snapshot as JSON.
 
-**Print to Screen (JSON):**
-By default, the `snapshot` command prints the JSON output to the terminal (stdout).
 ```bash
 sysnap snapshot
 ```
 
 Use `--verbose` to send collection logs to standard error while keeping standard output valid JSON.
 
-**Save to File (Default Naming):**
-Use `--save` (or `-s`) to write JSON and TXT reports under `snapshots/` in the current directory. Both files share a timestamped name with a unique suffix.
+Use `--save` to write a JSON snapshot and a readable text report under `snapshots/` in the current directory. Both files share a timestamped name with a unique suffix.
+
 ```bash
 sysnap snapshot --save
 ```
 
-**Save to Custom File:**
-Specify a filename with `-o` or `--output`. An optional final `.json` or `.txt` suffix is replaced with the two report extensions. Existing reports at the specified path are replaced.
+Use `--output` to choose a filename. SYSNAP writes both formats and replaces any existing reports with the same names.
+
 ```bash
 sysnap snapshot --output reports/my_server_backup.json
 ```
 
-This writes `reports/my_server_backup.json` and `reports/my_server_backup.txt`. Snapshots contain local details such as hostnames, interface addresses, and mount paths. Review them before sharing.
+This writes `reports/my_server_backup.json` and `reports/my_server_backup.txt`.
 
-### 2. Compare Snapshots
-Compare an old snapshot with a new one to see what changed:
+### Compare snapshots
+
+Pass the older JSON snapshot first.
+
 ```bash
 sysnap compare old.json new.json
 ```
 
 Compare accepts JSON snapshots from 0.1.0. It reports hardware and configuration changes, plus free-space changes greater than 10 MiB for RAM and 100 MiB for a disk. It exits with status 0 after a successful comparison and status 1 if it cannot read the inputs.
 
-**Example Output:**
-```
+Example output
+
+```text
 Comparing old.json -> new.json...
 
 RAM Free: -512.00 MiB (4.50 GiB -> 4.00 GiB)
 Disk Free (C:\): -1.20 GiB (50.00 GiB -> 48.80 GiB)
 ```
 
-### 3. Help
-View available commands and options:
-```bash
-sysnap --help
-```
+Use `sysnap --help` for available commands and `sysnap snapshot --help` or `sysnap compare --help` for their options.
+
+### Sharing reports
+
+Reports can contain hostnames, IP and MAC addresses, storage paths, and hardware details. Keep live reports out of commits and review them before sharing. The repository includes a [synthetic JSON snapshot](examples/sample_snapshot.json) and its [text report](examples/sample_snapshot.txt) for examples and testing.
 
 ## 📂 Project Structure
 
@@ -103,6 +94,8 @@ sysnap/
 ```
 
 ## Tests
+
+See the [contribution guide](CONTRIBUTING.md) to set up your environment and submit a change.
 
 ```bash
 python -m unittest discover -s tests -v
