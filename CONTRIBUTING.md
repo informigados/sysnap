@@ -1,6 +1,6 @@
-# Contributing to SYSNAP
+# 🤝 Contributing to SYSNAP
 
-## Set up a development environment
+## 🛠️ Set up a development environment
 
 Fork the repository, clone your fork, and open a terminal in the repository root.
 
@@ -22,11 +22,11 @@ sysnap --version
 sysnap compare examples/sample_snapshot.json examples/sample_snapshot.json
 ```
 
-## Report a bug
+## 🐛 Report a bug
 
 Search the [existing issues](https://github.com/informigados/sysnap/issues) before filing a report. Include your SYSNAP and Python versions, your operating system, the command you ran, and the expected and actual behavior. Share the smallest synthetic example that reproduces the problem. Use the [security policy](SECURITY.md) for suspected vulnerabilities.
 
-## Submit a pull request
+## 🔀 Submit a pull request
 
 - Describe what changed, why it matters, and how you verified it.
 - Add a regression test when fixing behavior that the existing suite misses. Preserve compatibility with older snapshots when changing how files are read or compared.
