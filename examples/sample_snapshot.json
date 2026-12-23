@@ -1,6 +1,6 @@
 {
   "meta": {
-    "timestamp": "2026-02-09T01:27:30.074823",
+    "timestamp": "2026-01-15T09:30:00+00:00",
     "version": "1.0"
   },
   "system": {
@@ -8,9 +8,9 @@
     "release": "11",
     "version": "10.0.26200",
     "architecture": "AMD64",
-    "hostname": "INformigados-1",
-    "boot_time": "2026-02-09 00:09:42",
-    "uptime_seconds": 4667,
+    "hostname": "sample-workstation",
+    "boot_time": "2026-01-15T08:15:00+00:00",
+    "uptime_seconds": 4500,
     "platform_details": "Windows-11-10.0.26200-SP0"
   },
   "cpu": {
@@ -30,16 +30,17 @@
       "used": 11884298240,
       "free": 22401298432,
       "percent": 34.7,
-      "total_human": "31.93 GB",
-      "used_human": "11.07 GB",
-      "free_human": "20.86 GB"
+      "total_human": "31.93 GiB",
+      "used_human": "11.07 GiB",
+      "free_human": "20.86 GiB",
+      "available_human": "20.86 GiB"
     },
     "swap_memory": {
       "total": 12884901888,
       "used": 0,
       "free": 12884901888,
       "percent": 0.0,
-      "total_human": "12.00 GB"
+      "total_human": "12.00 GiB"
     }
   },
   "disk": {
@@ -53,8 +54,8 @@
         "used": 382371573760,
         "free": 116539842560,
         "percent": 76.6,
-        "total_human": "464.65 GB",
-        "free_human": "108.54 GB"
+        "total_human": "464.65 GiB",
+        "free_human": "108.54 GiB"
       },
       {
         "device": "D:\\",
@@ -65,8 +66,8 @@
         "used": 461092167680,
         "free": 38997839872,
         "percent": 92.2,
-        "total_human": "465.75 GB",
-        "free_human": "36.32 GB"
+        "total_human": "465.75 GiB",
+        "free_human": "36.32 GiB"
       },
       {
         "device": "F:\\",
@@ -77,49 +78,49 @@
         "used": 363046490112,
         "free": 637156597760,
         "percent": 36.3,
-        "total_human": "931.51 GB",
-        "free_human": "593.40 GB"
+        "total_human": "931.51 GiB",
+        "free_human": "593.40 GiB"
       }
     ]
   },
   "network": {
     "interfaces": {
-      "Ethernet 3": {
-        "is_up": true,
-        "speed_mbps": 1000,
-        "addresses": [
-          {
-            "family": "IPv4",
-            "address": "192.168.1.5",
-            "netmask": "255.255.255.0",
-            "broadcast": null
-          },
-          {
-            "family": "IPv6",
-            "address": "fe80::4170:bc56:81d:786c"
-          }
-        ],
-        "mac_address": "18-C0-4D-F5-FA-D3"
-      },
       "Conexão Local": {
         "is_up": false,
-        "speed_mbps": 4294,
+        "speed_mbps": 0,
         "addresses": [
           {
             "family": "IPv4",
-            "address": "169.254.252.132",
+            "address": "192.0.2.20",
             "netmask": "255.255.0.0",
             "broadcast": null
           },
           {
             "family": "IPv6",
-            "address": "fe80::56f5:80c1:dd14:d5f6"
+            "address": "fe80::20"
           }
         ]
       },
+      "Ethernet": {
+        "is_up": true,
+        "speed_mbps": 1000,
+        "addresses": [
+          {
+            "family": "IPv4",
+            "address": "192.0.2.10",
+            "netmask": "255.255.255.0",
+            "broadcast": null
+          },
+          {
+            "family": "IPv6",
+            "address": "fe80::10"
+          }
+        ],
+        "mac_address": "02:00:00:00:00:01"
+      },
       "Loopback Pseudo-Interface 1": {
         "is_up": true,
-        "speed_mbps": 1073,
+        "speed_mbps": 0,
         "addresses": [
           {
             "family": "IPv4",

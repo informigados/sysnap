@@ -8,7 +8,7 @@ def create_snapshot() -> dict:
     """
     return {
         "meta": {
-            "timestamp": datetime.datetime.now().isoformat(),
+            "timestamp": datetime.datetime.now().astimezone().isoformat(),
             "version": "1.0"
         },
         "system": system.collect_system_info(),

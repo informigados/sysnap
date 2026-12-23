@@ -1,86 +1,102 @@
-import json
-import os
 import datetime
-from sysnap import snapshot
-from sysnap.utils import setup_logging, generate_text_report
+import json
 import logging
+import shutil
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from uuid import uuid4
+
+from sysnap import snapshot
+from sysnap.compare import validate_snapshot
+from sysnap.utils import generate_text_report, setup_logging
+
 
 class SysnapEngine:
-    """
-    Main orchestrator for SYSNAP operations.
-    """
-    def __init__(self, verbose=False):
-        setup_logging(verbose)
+    """Collect, save and load system snapshots."""
+
+    def __init__(self, verbose: bool = False):
+        if verbose:
+            setup_logging(verbose)
         self.logger = logging.getLogger(__name__)
 
-    def take_snapshot(self, output_path: str = None, save: bool = False) -> dict:
-        """
-        Generates a system snapshot and optionally saves it to a file.
-        
-        Args:
-            output_path: Specific path to save the JSON file.
-            save: If True and no output_path is provided, saves to default snapshots/ folder.
-        """
+    def take_snapshot(self, output_path: str | Path | None = None, save: bool = False) -> dict:
         self.logger.info("Starting system snapshot collection...")
         data = snapshot.create_snapshot()
-        
-        if output_path or save:
+        if output_path is not None or save:
             self.save_snapshot(data, output_path)
-            
         self.logger.info("Snapshot collection completed.")
         return data
 
-    def save_snapshot(self, data: dict, path: str = None):
-        """
-        Saves snapshot data to JSON and TXT files.
-        If path is None, generates a default timestamped filename in 'snapshots/' folder.
-        """
-        if not path:
-            # Default naming: snapshots/snapshot-YYYY-MM-DD-HH-MM-SS
+    def save_snapshot(self, data: dict, path: str | Path | None = None) -> tuple[Path, Path]:
+        """Save a JSON snapshot and its text report, returning both paths."""
+        if path is None:
             timestamp = datetime.datetime.now().strftime("%Y-%m-%d-%H-%M-%S")
-            filename = f"snapshot-{timestamp}"
-            folder = "snapshots"
-            if not os.path.exists(folder):
-                os.makedirs(folder)
-                self.logger.info(f"Created directory: {folder}")
-            
-            base_path = os.path.join(folder, filename)
+            base = Path("snapshots", f"snapshot-{timestamp}-{uuid4().hex}")
         else:
-            # Strip extension if present to use as base
-            base_path = os.path.splitext(path)[0]
-            # Ensure directory exists if path contains one
-            directory = os.path.dirname(base_path)
-            if directory and not os.path.exists(directory):
-                os.makedirs(directory)
+            base = Path(path)
+            if not base.name:
+                raise ValueError("Provide a filename for the snapshot.")
+            if base.suffix.lower() in {".json", ".txt"}:
+                base = base.with_suffix("")
 
-        # Define file paths
-        json_path = f"{base_path}.json"
-        txt_path = f"{base_path}.txt"
+        json_path = base.parent / f"{base.name}.json"
+        text_path = base.parent / f"{base.name}.txt"
+        base.parent.mkdir(parents=True, exist_ok=True)
 
+        # An exclusive lock prevents concurrent saves to this base from mixing reports.
+        lock_path = base.parent / f".{base.name}.sysnap.lock"
         try:
-            # Save JSON
-            with open(json_path, 'w', encoding='utf-8') as f:
-                json.dump(data, f, indent=2, ensure_ascii=False)
-            self.logger.info(f"Snapshot JSON saved to: {json_path}")
-            
-            # Save TXT
-            text_report = generate_text_report(data)
-            with open(txt_path, 'w', encoding='utf-8') as f:
-                f.write(text_report)
-            self.logger.info(f"Snapshot TXT saved to: {txt_path}")
-            
-        except Exception as e:
-            self.logger.error(f"Failed to save snapshot: {e}")
-            raise
-
-    def load_snapshot(self, path: str) -> dict:
-        """Loads a snapshot from a JSON file."""
-        if not os.path.exists(path):
-            raise FileNotFoundError(f"Snapshot file not found: {path}")
-            
+            lock = lock_path.open("x", encoding="utf-8")
+        except FileExistsError as error:
+            raise OSError(f"Snapshot output is locked: {lock_path}") from error
         try:
-            with open(path, 'r', encoding='utf-8') as f:
-                return json.load(f)
-        except Exception as e:
-            self.logger.error(f"Failed to load snapshot from {path}: {e}")
-            raise
+            lock.close()
+            self._write_reports(data, json_path, text_path)
+        finally:
+            lock_path.unlink(missing_ok=True)
+        self.logger.info("Saved snapshot to %s and %s", json_path, text_path)
+        return json_path, text_path
+
+    @staticmethod
+    def _write_reports(data: dict, json_path: Path, text_path: Path) -> None:
+        for target in (json_path, text_path):
+            if target.is_symlink() or (target.exists() and not target.is_file()):
+                raise OSError(f"Snapshot output must be a regular file: {target}")
+
+        # Stage both reports on the destination filesystem before replacing either file.
+        with TemporaryDirectory(prefix=".sysnap-", dir=json_path.parent) as directory:
+            staging = Path(directory)
+            staged_json = staging / "snapshot.json"
+            staged_text = staging / "snapshot.txt"
+            backup = staging / "previous.txt"
+            staged_json.write_text(
+                json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n",
+                encoding="utf-8",
+            )
+            staged_text.write_text(generate_text_report(data) + "\n", encoding="utf-8")
+            staged_json.chmod(0o600)
+            staged_text.chmod(0o600)
+            if text_path.exists():
+                shutil.copy2(text_path, backup)
+            staged_text.replace(text_path)
+            try:
+                staged_json.replace(json_path)
+            except (OSError, KeyboardInterrupt):
+                if backup.exists():
+                    backup.replace(text_path)
+                else:
+                    text_path.unlink()
+                raise
+
+    def load_snapshot(self, path: str | Path) -> dict:
+        """Load a UTF-8 JSON snapshot with or without a byte order mark."""
+        self.logger.info("Loading snapshot from %s", path)
+        try:
+            with Path(path).open(encoding="utf-8-sig") as source:
+                data = json.load(source)
+            validate_snapshot(data)
+        except FileNotFoundError as error:
+            raise FileNotFoundError(f"Snapshot file not found: {path}") from error
+        except (ValueError, RecursionError) as error:
+            raise ValueError(f"Invalid snapshot {path}: {error}") from error
+        return data

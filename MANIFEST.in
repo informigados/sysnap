@@ -1,0 +1,3 @@
+include requirements.txt
+include docs/assets/deepwiki.svg
+include examples/sample_snapshot.json examples/sample_snapshot.txt

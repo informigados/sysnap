@@ -109,3 +109,7 @@ snapshots/*
 !README.md
 !LICENSE
 sysnap_readme.md
+
+# Allow examples
+!examples/*.json
+!examples/*.txt

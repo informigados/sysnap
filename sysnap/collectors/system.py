@@ -1,13 +1,22 @@
+import datetime
+import logging
 import platform
 import socket
+
 import psutil
-import datetime
+
+logger = logging.getLogger(__name__)
 
 def collect_system_info() -> dict:
     """Collects general system information."""
-    boot_time_timestamp = psutil.boot_time()
-    boot_time = datetime.datetime.fromtimestamp(boot_time_timestamp).strftime("%Y-%m-%d %H:%M:%S")
-    uptime_seconds = int(datetime.datetime.now().timestamp() - boot_time_timestamp)
+    boot_time = None
+    uptime_seconds = None
+    try:
+        timestamp = psutil.boot_time()
+        boot_time = datetime.datetime.fromtimestamp(timestamp).astimezone().isoformat()
+        uptime_seconds = max(0, int(datetime.datetime.now().timestamp() - timestamp))
+    except (OSError, psutil.Error, NotImplementedError) as error:
+        logger.warning("Could not read boot time: %s", error)
 
     return {
         "os": platform.system(),

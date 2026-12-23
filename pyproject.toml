@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "sysnap"
-version = "0.1.0"
+dynamic = ["version"]
 description = "System Snapshot Tool - Collect and record system state snapshots"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Alex H. P. Brito", email = "contato@informigados.com.br"}
 ]
@@ -17,8 +18,8 @@ maintainers = [
 ]
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
+    "Environment :: Console",
 ]
 dependencies = [
     "psutil",
@@ -28,9 +29,17 @@ dependencies = [
 [project.urls]
 "Homepage" = "https://informigados.com.br"
 "Author Website" = "https://alexhpbrito.com.br"
+"Repository" = "https://github.com/informigados/sysnap"
+"Issues" = "https://github.com/informigados/sysnap/issues"
+"Releases" = "https://github.com/informigados/sysnap/releases"
 
 [project.scripts]
 sysnap = "sysnap.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["."]
+include = ["sysnap", "sysnap.*"]
+namespaces = false
+
+[tool.setuptools.dynamic]
+version = {attr = "sysnap.__version__"}
